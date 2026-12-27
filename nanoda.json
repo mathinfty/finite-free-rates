@@ -1,0 +1,27 @@
+{
+  "export_file_path": "hh.ndjson",
+  "use_stdin": false,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": [
+    "HHS.Cross.effective",
+    "HHS.Cross.gain",
+    "HHS.finite_upper",
+    "HHS.finite_upper_high",
+    "HHS.remainder_greatest",
+    "HHS.second_equality",
+    "HHS.remainder_three_greatest",
+    "HHS.third_equality",
+    "HHS.rate_bound",
+    "HHS.rate_equality",
+    "HHS.rate_greatest"
+  ],
+  "pp_to_stdout": true,
+  "print_success_message": true
+}

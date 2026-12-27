@@ -1,0 +1,212 @@
+Verification of finite-free-rates
+Local run, 2026-12-27 UTC
+
+The repository's verify.sh was run with prebuilt upstream dependencies,
+a fresh directory for all new modules, one thread, warnings treated as
+errors, and both optional replay stages enabled.
+
+SKIP_UPSTREAM=1 LEAN4LEAN_DIR="$PWD/lean4lean" EXPORT=1 \
+  bash verify.sh "$PWD/ffc" "$PWD/finite-free-stability"
+
+Lean4Lean source d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
+The pinned upstream version, theorem types, axiom reports and selected
+replay messages follow. Temporary paths and per-declaration replay traces
+are omitted. Export hashes identify this run and need not be reproducible
+across builds. Counts include all transitive dependencies of the exports.
+
+FiniteFreeCurves 09f98c8e56d7400042ab483dad58cda14842073f
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+SharpStability.lean: OK
+SharpOptimality.lean: OK
+'HH.weighted_fisher' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HH.weighted_fisher_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HH.stam_remainder_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HH.stam_101' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.fisher_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.stam_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+def FiniteFree.StabilityConjecture : ℕ → Prop :=
+fun n => ∃ c, 0 < c ∧ IsStabilityConstant n c
+def FiniteFree.IsStabilityConstant : ℕ → ℝ → Prop :=
+fun n c =>
+  ∀ (α β : Fin n → ℝ),
+    Function.Injective α →
+      Function.Injective β →
+        ∀ (u v : Fin n → ℝ),
+          (u, v) ∈ separatelyCentered n →
+            c * (4 * variance α * variance β / (variance α + variance β) ^ 2) * sqDistSplitLocus α β (u, v) ≤
+              defect α β u v
+def HHS.sharp : ℕ → ℝ :=
+fun n => (4 - 2 * √3) / ↑n
+@HHS.energy_eq : ∀ {d : ℕ} (a b : HHS.Vec (d + 2)) (φ : HHS.Obs),
+  HHS.es (HHS.edgeG a b φ φ) = 4 * ↑(d + 2) ^ 2 * HHS.sq (HHS.obsOut a b φ) - 4 * ↑(d + 2) * HHS.msq (HHS.obsH a b φ)
+@HHS.sharp_dual : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (a b : HHS.Vec n) (φ : HHS.Obs),
+      HHS.Centered a →
+        HHS.Centered b →
+          0 < HHS.sq a →
+            0 < HHS.sq b →
+              HHS.Centered (HHS.obsOut a b φ) →
+                HHS.dot (rootMap a b) (HHS.obsOut a b φ) = 0 →
+                  HHS.sq (HHS.obsSlope a b φ) + HHS.sq (HHS.obsSlope b a φ) ≤
+                    (1 - HHS.sharp n * (4 * HHS.sq a * HHS.sq b / (HHS.sq a + HHS.sq b) ^ 2)) *
+                      HHS.sq (HHS.obsOut a b φ)
+@HHS.isStabilityConstant : ∀ {n : ℕ}, 3 ≤ n → IsStabilityConstant n (HHS.sharp n)
+@HHS.stabilityConjecture : ∀ {n : ℕ}, 3 ≤ n → StabilityConjecture n
+@HHS.fisher_stability : ∀ {n : ℕ} {a b : Fin n → ℝ},
+  3 ≤ n →
+    Function.Injective a →
+      Function.Injective b →
+        ∀ (t : ℝ),
+          HHS.sharp n * (4 * variance a * variance b / (variance a + variance b) ^ 2) *
+              (t ^ 2 * fisherInfo a + (1 - t) ^ 2 * fisherInfo b - 1 / (variance a + variance b)) ≤
+            t ^ 2 * fisherInfo a + (1 - t) ^ 2 * fisherInfo b - fisherInfo (rootMap a b)
+@HHS.stam_stability : ∀ {n : ℕ} {a b : Fin n → ℝ},
+  3 ≤ n →
+    Function.Injective a →
+      Function.Injective b →
+        HHS.sharp n * (4 * variance a * variance b / (variance a + variance b) ^ 2) *
+            (1 - (invFisher a + invFisher b) / (variance a + variance b)) ≤
+          1 - (invFisher a + invFisher b) * fisherInfo (rootMap a b)
+'HHS.sharp_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.energy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.isStabilityConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.stabilityConjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.fisher_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.stam_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+def HHS.best : ℕ → ℝ :=
+fun n => sSup {c | IsStabilityConstant n c}
+HHS.greatest_uniform : IsGreatest {k | ∀ (n : ℕ), 3 ≤ n → IsStabilityConstant n (k / ↑n)} (4 - 2 * √3)
+HHS.uniform_upper {k : ℝ} (h : ∃ᶠ (n : ℕ) in atTop, IsStabilityConstant n (k / ↑n)) : k ≤ 4 - 2 * √3
+HHS.best_greatest {n : ℕ} (hn : 3 ≤ n) : IsGreatest {c | IsStabilityConstant n c} (HHS.best n)
+HHS.best_lower {n : ℕ} (hn : 3 ≤ n) : 4 - 2 * √3 ≤ ↑n * HHS.best n
+HHS.best_limit : Tendsto (fun n => ↑n * HHS.best n) atTop (𝓝 (4 - 2 * √3))
+HHS.best_infimum : IsGLB ((fun n => ↑n * HHS.best n) '' Set.Ici 3) (4 - 2 * √3)
+'HHS.best_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.greatest_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.best_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.best_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.best_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+9f15fd147780551c73a58b25fc4519ca9643337be8de0371713fbe8e8e4882ea  RateLower.lean
+0607ce1f9d49b588ff56cb31fa8390f85d2698616f58d114b31fb5cce356d21a  RateUpper.lean
+bb650db24ecd12631e9aee3f1a124e9bf74d154afedb2f4bec45acc0feaac62a  Rate.lean
+e8278a8229e083bb1ad2cc49999b0d6ce3c71ec50cf6e77d007f41db2629b9fc  Statements.lean
+def HHS.best : ℕ → ℝ :=
+fun n => sSup {c | IsStabilityConstant n c}
+def HHS.mainTwo : ℕ → ℝ :=
+fun n => (4 - 2 * √3) * (1 + √(6 * (√3 - 1) / ↑n))
+def HHS.cubicRemainder : ℝ :=
+9 / 2 - 3 * HHS.mainTwo 3
+def HHS.thirdCoeff : ℝ :=
+(6619 * √3 - 11443) / 108
+def HHS.envelopeThree : ℕ → ℝ :=
+fun n => HHS.mainTwo n + HHS.thirdCoeff / ↑n
+def HHS.cubicRemainderThree : ℝ :=
+√3 * (HHS.cubicRemainder - HHS.thirdCoeff)
+@HHS.RefinedPeak.optimized : ∀ {n : ℕ} {k : ℝ},
+  3 ≤ n →
+    IsStabilityConstant n k →
+      ∀ (a b : HHS.Vec n) (φ : HHS.Obs),
+        0 < HHS.len0 a + HHS.len0 b →
+          0 < HHS.RefinedPeak.projected a b φ →
+            k * (4 * HHS.len0 a * HHS.len0 b) *
+                (HHS.RefinedPeak.projected a b φ + (HHS.len0 a + HHS.len0 b) * HHS.dualLoss a b φ) ≤
+              (HHS.len0 a + HHS.len0 b) ^ 3 * HHS.dualLoss a b φ
+'HHS.RefinedPeak.optimized' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.RefinedPeak.loss_formula : ∀ (m : ℕ) (b h z : ℝ),
+  have x := -b + h;
+  have y := -b - h;
+  have r := HHS.RefinedPeak.ratio m;
+  HHS.dualLoss (HHS.spike m x y) (HHS.spike m 1 0) (HHS.RefinedPeak.probe m z (x * y)) =
+    HHS.RefinedPeak.fac r b h * (r * HHS.RefinedPeak.numA r b (h ^ 2) z)
+'HHS.RefinedPeak.loss_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.RefinedPeak.projected_formula : ∀ (m : ℕ) (b h z : ℝ),
+  have x := -b + h;
+  have y := -b - h;
+  have r := HHS.RefinedPeak.ratio m;
+  HHS.RefinedPeak.projected (HHS.spike m x y) (HHS.spike m 1 0) (HHS.RefinedPeak.probe m z (x * y)) =
+    HHS.RefinedPeak.fac r b h * HHS.RefinedPeak.numB r b (h ^ 2) z
+'HHS.RefinedPeak.projected_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.RefinedPeak.trial_of_stability : ∀ (m : ℕ) (k : ℝ), IsStabilityConstant (m + 4) k → HHS.RefinedPeak.trialBounds m k
+'HHS.RefinedPeak.trial_of_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.RefinedPeak.trial_upper : ∀ (m : ℕ) (k : ℝ),
+  HHS.RefinedPeak.trialBounds m k →
+    have N := ↑(m + 4);
+    N * k < (4 - 2 * √3) * (1 + √(6 * (√3 - 1) / N)) + 9 / (10 * N)
+'HHS.RefinedPeak.trial_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.RefinedPeak.High.trial_upper_high : ∀ (m : ℕ) (k : ℝ),
+  HHS.RefinedPeak.trialBounds m k →
+    have N := ↑(m + 4);
+    N * k < (4 - 2 * √3) * (1 + √(6 * (√3 - 1) / N)) + (6619 * √3 - 11443) / (108 * N) + 5 / (4 * N * √N)
+'HHS.RefinedPeak.High.trial_upper_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.cubic_best : HHS.best 3 = 1 / 2
+'HHS.cubic_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HHS.finite_upper : ∀ {n : ℕ}, 4 ≤ n → ↑n * HHS.best n < HHS.mainTwo n + 9 / (10 * ↑n)
+'HHS.finite_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HHS.finite_upper_high : ∀ {n : ℕ}, 4 ≤ n → ↑n * HHS.best n < HHS.envelopeThree n + 5 / (4 * ↑n * √↑n)
+'HHS.finite_upper_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.remainder_greatest : IsGreatest ((fun n => ↑n * (↑n * HHS.best n - HHS.mainTwo n)) '' Set.Ici 3) HHS.cubicRemainder
+'HHS.remainder_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HHS.second_equality : ∀ {n : ℕ}, 3 ≤ n → (↑n * (↑n * HHS.best n - HHS.mainTwo n) = HHS.cubicRemainder ↔ n = 3)
+'HHS.second_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+HHS.remainder_three_greatest : IsGreatest ((fun n => ↑n * √↑n * (↑n * HHS.best n - HHS.envelopeThree n)) '' Set.Ici 3)
+  HHS.cubicRemainderThree
+'HHS.remainder_three_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+@HHS.third_equality : ∀ {n : ℕ},
+  3 ≤ n → (↑n * √↑n * (↑n * HHS.best n - HHS.envelopeThree n) = HHS.cubicRemainderThree ↔ n = 3)
+'HHS.third_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+def HHS.Cross.eff : ℕ → ℝ :=
+fun n => 1 / (2 * ↑n * (HHS.K - HHS.Cross.eps n))
+def HHS.Cross.eps : ℕ → ℝ :=
+fun n => (1000000 * √↑n)⁻¹
+def HHS.gapRate : ℕ → ℝ :=
+fun n => √↑n * (↑n * HHS.best n - (4 - 2 * √3))
+def HHS.cubicRate : ℝ :=
+√3 * (3 / 2 - (4 - 2 * √3))
+@HHS.Cross.row_bound : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (a b : HHS.Vec n) (φ : HHS.Obs),
+      HHS.Centered (HHS.obsOut a b φ) →
+        ∀ (i k : Fin n),
+          i ≠ k →
+            ∀ (gap : ℝ),
+              (∀ (h : Fin n), h ≠ i → h ≠ k → gap ^ 2 ≤ (a i - a h) ^ 2) →
+                (gap ^ 2 * HHS.sq fun j => HHS.theta a b φ i j - HHS.theta a b φ k j) ≤
+                  4 * ↑n * (↑n - 2) * (a i - a k) ^ 2 *
+                    (HHS.Cross.tail a b φ + HHS.msq (HHS.theta a b φ) / (↑n - 2) ^ 2)
+@HHS.Cross.effective : ∀ {n : ℕ}, 3 ≤ n → IsStabilityConstant n (HHS.Cross.eff n)
+@HHS.Cross.gain : ∀ {n : ℕ}, 3 ≤ n → 4 - 2 * √3 + 1 / (2000000 * √↑n) < ↑n * HHS.Cross.eff n
+@HHS.rate_bound : ∀ {n : ℕ}, 3 ≤ n → 1 / 2000000 < HHS.gapRate n ∧ HHS.gapRate n ≤ HHS.cubicRate
+@HHS.rate_equality : ∀ {n : ℕ}, 3 ≤ n → (HHS.gapRate n = HHS.cubicRate ↔ n = 3)
+HHS.rate_greatest : IsGreatest (HHS.gapRate '' Set.Ici 3) HHS.cubicRate
+'HHS.Cross.effective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.Cross.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.rate_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HHS.rate_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Clean elaboration complete.
+
+replaying RateLower
+replaying RateUpper
+replaying Rate
+All three new modules replayed by leanchecker.
+acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb  lean4lean (executable)
+replaying RateLower
+checked 198 declarations
+replaying RateUpper
+checked 640 declarations
+replaying Rate
+checked 15 declarations
+All three new modules replayed by Lean4Lean.
+Exporting HHS.Cross.row_bound HHS.Cross.effective HHS.Cross.gain HHS.RefinedPeak.trial_of_stability HHS.RefinedPeak.High.trial_upper_high HHS.finite_upper HHS.finite_upper_high HHS.remainder_greatest HHS.second_equality HHS.remainder_three_greatest HHS.third_equality HHS.rate_bound HHS.rate_equality HHS.rate_greatest
+  9050490 478147426 hh.ndjson
+20879d6dacacd58dae03d32b468dfd9e578c8cd8dd04b5e1c4e630ff7ca1fb83  hh.ndjson
+{"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9","version":"4.36.0"}}}
+Lean default kernel accepts the solution
+nanoda_bin 0.4.17
+axiom propext {a b : Prop} : Iff a b → Eq a b
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+Checked 54476 declarations with no errors
+Full proof closure accepted by both checkers.

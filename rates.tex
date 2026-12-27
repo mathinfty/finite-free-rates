@@ -1,0 +1,666 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=23mm,right=23mm,top=21mm,bottom=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{18,71,112}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={The finite-degree gap in finite free contraction}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ve}{\varphi}
+\newcommand{\Del}{\delta}
+\newcommand{\bx}{\boxplus}
+\newcommand{\esum}{\sum_{i<k,\,j<l}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\diag}{\operatorname{diag}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{8pt plus 1pt minus 1pt}
+\begin{center}
+{\Large\bfseries The finite-degree gap in finite free contraction}\\[5pt]
+{\small Research draft \enspace $\cdot$ \enspace 27 December 2026}
+\end{center}
+
+\begin{abstract}
+Let $c_n^*$ be the best constant in the stability conjecture of Hashemi
+and Hyun. We show that $n c_n^*-(4-2\sqrt3)$ has exact order
+$n^{-1/2}$ and that its product with $\sqrt n$ is largest only in
+degree three. A rank-one test and a comparison of two rows of a
+deletion matrix exclude faster convergence. Three nonzero roots give
+two explicit upper bounds with optimal remainder coefficients.
+The results have been verified in Lean.
+\end{abstract}
+
+\section{Main results}
+
+For a real list \(a=(a_i)_{i=1}^n\) write \(P_a(z)=\prod_i(z-a_i)\).
+Let \(\lambda\) list the ordered roots of \(F=P_a\bx_n P_b\),
+the finite free additive convolution. For polynomials of degree at most
+\(m\), we use \(P\bx_m Q=\sum_{j=0}^m Q^{(m-j)}(0)P^{(j)}/m!\)
+with ordinary derivatives in this formula. Below, primes denote derivatives,
+and superscripted indices on root products denote omitted factors.
+Write \(x^\circ=x-\bar x\one\) for centering.
+
+At inputs with distinct entries in each list let \(J\) be the Jacobian
+of \((a,b)\mapsto\lambda\). Define \(c_n^*\) as the greatest constant for
+which every such pair and every separately centered velocity \(y\) satisfy
+\[
+ \norm y^2-\norm{Jy}^2
+ \ \ge\ c_n^*\,\frac{4AB_0}{(A+B_0)^2}
+ \operatorname{dist}\bigl(y,\operatorname{span}\{(\one,0),(0,\one),(a,b)\}\bigr)^2 ,
+ \qquad A=\norm{a^\circ}^2,\quad B_0=\norm{b^\circ}^2 .
+\]
+This is the normalization of \cite[Conjecture 8.1]{HH} and of the
+admissibility predicate in \cite{FFC}. The companion paper
+\cite{Uniform} proves existence of the best constants and
+$\inf_{n\ge3} n c_n^*=\lim_{n\to\infty}n c_n^*=\kappa=4-2\sqrt3$.
+Our first result determines the order of the excess in each degree.
+
+\begin{theorem}\label{th:rate}
+For every $n\ge3$,
+\[
+ \frac{1}{2000000}<\sqrt n\,(n c_n^*-\kappa)
+       \le\sqrt3\,(3/2-\kappa).
+\]
+Equality on the right holds exactly for $n=3$.
+\end{theorem}
+The upper constant is optimal. We make no such assertion for the
+lower constant. More precisely, we prove the following lower bound.
+\begin{theorem}\label{th:bound}
+Let \(K=(2+\sqrt3)/4\), \(\kappa=1/(2K)=4-2\sqrt3\), and
+\(\tau=10^{-6}\). For every \(n\ge3\),
+\[
+ n c_n^*\ \ge\ \frac{1}{2(K-\tau/\sqrt n)}
+             \ >\ \kappa+\frac{\tau}{2\sqrt n}.
+\]
+\end{theorem}
+
+The matching upper bounds are proved in Section~\ref{sec:upper}.
+The clustered obstruction in \cite[Theorem 4.8]{Sch} gives
+$c_n^*\le 1/(n-1)$. Our family uses a different relative variance
+and two outliers whose gap is of order $n^{-1/4}$. A related
+two-mode matrix for fixed input data occurs in \cite[p.~3]{Ma14}.
+
+\newpage
+\section{Identities from the uniform bound}
+
+We recall the identities from \cite[Sections 2--3]{Uniform} used below. The adjoint reduction, also implemented in
+\code{HHS.Effective.of\_normalized}, permits centered inputs with
+\[
+ r=\norm a^2\ge s=\norm b^2>0,\qquad r+s=1 .
+\]
+For simple inputs choose \(f\perp\one,\lambda\). The polynomials obtained
+by omitting one root of \(F\) are a basis in degrees below \(n\).
+Choose a real linear functional \(\ve\) with
+\(f_i=\ve(F^{(i)})\), and put
+\[
+ u_i=\ve(P_a^{(i)}\bx_n P_b),\qquad v_j=\ve(P_a\bx_n P_b^{(j)}).
+\]
+Then \((u,v)=J^{\mathsf T}f\) is separately centered and
+\(\xi:=\ip au=-\ip bv\).
+The case \(u=v=0\) is immediate. Otherwise scale \(\ve\) to have
+\(U=\norm u^2,\ V=\norm v^2,\ U+V=1\). For \(D=\norm f^2-1\) it suffices to prove
+\begin{equation}
+ \frac{nD}{4rs(1+D)}\ge\frac{1}{2(K-h)},\qquad h=\tau/\sqrt n .
+ \label{eq:goal}
+\end{equation}
+
+Set \(H_{ij}=\ve(P_a^{(i)}\bx_{n-1}P_b^{(j)})\),
+\(\Pi=I-\one\one^\top/n\), and \(\Theta=\Pi H\Pi\).
+For \(i\ne k,\ j\ne l\), delete \(i,k\) and \(j,l\), respectively, to
+obtain lists \(p,q\) of length \(d=n-2\).
+Write \(G=G_{ik,jl}=P_p\bx_d P_q\),
+\(\rho=\rho_{ik,jl}=(a_i-a_k)(b_j-b_l)/(n-1)\), and
+\(g_z=\ve(G^{(z)})\), with \(z\) indexing a root of \(G\).
+Put \(\Del M=M_{ij}-M_{kj}-M_{il}+M_{kl}\).
+The double-difference and energy identities give
+\begin{align}
+ \Del\Theta&=\Del H=\rho\ve(G'),\qquad
+ \norm\Theta_F^2=\frac{1}{n^2}\esum \rho^2\ve(G')^2, \label{eq:T}\\
+ D&=D_0+D_1,\quad D_0=(1/n+1/d)\norm\Theta_F^2,\qquad
+ D_1=\frac1{n^2}\esum\rho^2\norm{g^\circ}^2 .\label{eq:D}
+\end{align}
+Here \(\norm{\cdot}_F\) denotes the Frobenius norm.
+The sums in \eqref{eq:T}--\eqref{eq:D} use unordered pairs in both inputs.
+In degree \(d\) the first slope polynomials
+\(U_m^0=P_p^{(m)}\bx_d P_q\) satisfy
+\begin{equation}\label{eq:low}
+ \sum_m U_m^0=G',\qquad
+ \sum_m(\ve(U_m^0)-\ve(G')/d)^2\le\norm{g^\circ}^2 .
+\end{equation}
+This follows from the same energy identity after centering, without
+any simplicity requirement on the smaller lists.
+
+\paragraph{Matrix estimates.} For \(Z=\Pi Z\Pi\), let
+\(R_{ij}=(b_j-a_i)Z_{ij}\), \(Q=\norm Z_F^2\),
+\(W=av^\top-ub^\top\), and
+\[
+ M(Z)=\frac{n(n-1)}{2d}\norm{\Pi R\Pi}_F^2
+    +(1-1/n)Q-\norm{\diag(a)Z}_F^2-\norm{Z\diag(b)}_F^2 .
+\]
+For every real \(z\) the mixed estimate in \code{SharpMixed} gives
+\begin{align}
+ 2z\ip WZ_F&\le z^2 D+M(Z),\label{eq:mix}\\
+ 2z\left[\ip WZ_F-(1+1/d)\ip\Theta R_F\right]&\le z^2 D_1+Q .
+ \label{eq:raw}
+\end{align}
+For clarity, we recover \eqref{eq:raw} from the step preceding
+completion of the square in the uniform proof. Define
+\(B_{ij}^{\ve}=(a_i-b_j)H_{ij}\),
+\(\omega=b_j+b_l-a_i-a_k\), and \(E=1-a_i^2-a_k^2-b_j^2-b_l^2\).
+The local comparison \code{HHS.add\_local} sums the estimate
+\[
+ 2z(\Del B^\ve-\omega\Del H/d)\Del Z
+  \le z^2\rho^2\norm{g^\circ}^2+E(\Del Z)^2 .
+\]
+\newpage
+The mixed difference on the left uses the two centered slope vectors
+of the reduced degree. Their joint squared norm is at most
+\(\norm{g^\circ}^2\) by the energy identity. Divide the sum by \(n^2\)
+and use the following weighted difference formulas from \code{SharpSum}
+and \code{SharpMixed}.
+\begin{align*}
+ n^{-2}\esum \Del B^\ve\Del Z
+   &=\ip WZ_F-\ip\Theta R_F,\\
+ n^{-2}\esum\omega\Del H\Del Z&=\ip\Theta R_F,\\
+ n^{-2}\esum E(\Del Z)^2
+   &=(1-1/n)Q-\norm{\diag(a)Z}_F^2-\norm{Z\diag(b)}_F^2\le Q.
+\end{align*}
+This gives \eqref{eq:raw}. The unprojected \(R\) pairs with
+\(\Theta\) exactly as \(\Pi R\Pi\) does, since \(\Theta=\Pi\Theta\Pi\).
+
+Finally, \code{SharpTest} and \code{SharpCost} give a single balanced
+matrix \(Z\) with \(\ip WZ_F=1,\ Q\le U/s+V/r\le1/s\) and
+\begin{equation}\label{eq:Young}
+ M(Z)+1\le \frac{n-1}{2}\left[
+ (1+\eta)\frac{rQ+V}{2}+(1+\eta^{-1})\frac{sQ+U}{2}\right]
+ +\frac Q2+\frac{d}{n(n-1)}
+\end{equation}
+for every \(\eta>0\). One may take
+\(Z=-ub^\top/s+av^\top/r+\xi ab^\top/(rs)\).
+
+\section{Proof of Theorem~\ref{th:bound}}
+\begin{proof}
+Set \(t=n(K-h)/(2rs)-1>0\). Since \eqref{eq:goal} is equivalent
+to \(tD\ge1\), assume for a contradiction that \(tD<1\).
+
+\paragraph{The balanced test.}
+Take the test in \eqref{eq:Young}. Since \(\ip WZ_F=1\), \eqref{eq:mix}
+gives \(M(Z)\ge 2t-t^2D>t\). Write \(M=M(Z)\). Put \(\eta=\sqrt3-1,\ \alpha=1+\eta,\ \beta=1+1/\eta\)
+and \(r_*=(3+\sqrt3)/6\). In \eqref{eq:Young} use \(Q\le1/s,\ d/[n(n-1)]\le1/6,\)
+\(U=1-V\), and \((\beta-\alpha)/2>0.3\). The identity
+\(\alpha r^2/2+\beta rs=K-\tfrac32(r-r_*)^2\) gives
+\[
+ n(K-h)<2rs(M+1)
+ \le(n-1)\left[K-\tfrac32(r-r_*)^2-0.3rsV\right]+r+rs/3 .
+\]
+Use \(r+rs/3\le4r/5+16/75\), then
+\(1.2(n-1)(r-r_*)^2\ge4(r-r_*)/5-1/15\).
+Since \(K-4r_*/5-16/75-1/15>1/50\),
+\[
+ 1/50+0.3(n-1)\big[(r-r_*)^2+rsV\big]<nh .
+\]
+Consequently \(1/n<50h\) and \(h<50nh^2<10^{-10}\).
+The bracket is below \(5h\), since \(n/(n-1)\le3/2\).
+First this bounds \(r\), then \(rs>0.15\) bounds \(V\).
+Using \(2rs(t/n)=K-h-2rs/n\) yields
+\[
+ 0.78<r<0.80,\quad 0.20<s<0.22,\quad V<40h,\quad
+ \xi^2\le sV<9h,\quad 2<t/n<3.
+\]
+
+\newpage
+\paragraph{A rank-one test.}
+Now take \(Z=-ub^{\mathsf T}/s\) and \(z=t/2\) in \eqref{eq:raw}. Then
+\(\ip WZ_F=U+\xi^2/s\ge U\), \(\norm Z_F^2=U/s\).
+Set \(L=s\norm R_F^2\) and \(X_*=\norm{2(t/n)\Theta-R}_F^2\).
+Multiply \eqref{eq:raw} by two and use
+\[
+ 2t(1+1/d)\ip\Theta R_F=t^2D_0+\frac{n(n-1)}{2d}
+       \left(\norm R_F^2-X_*\right).
+\]
+Together with \eqref{eq:D} this gives
+\begin{equation}\label{eq:rank-test}
+ 2tU\le t^2D-t^2D_1/2+\frac{n(n-1)}{2d}(L/s-X_*)+2U/s .
+\end{equation}
+
+Write \(B_i=a_iu_i,\ G_*=(rU+\xi^2)/2-\sum_iB_i^2\).
+Then \(4G_*=\sum_{i\ne k}(a_iu_k+a_ku_i)^2\).
+Put \(\mu=\sum_jb_j^3/s,\ \nu=\sum_jb_j^4/s\), so
+\(\mu^2\le\nu\le s\). Set \(w_i=(\eta a_i+\mu)u_i\). Expanding,
+\[
+ L=\sum_i(a_i^2-2\mu a_i+\nu)u_i^2
+ \le\alpha\sum_iB_i^2+\beta s U-\norm w^2/\eta .
+\]
+Indeed, the two extra terms on the right, after subtracting the
+left side, are \(U(s-\nu)\) and \(U(s-\mu^2)/\eta\).
+Thus
+\begin{align*}
+ rL&\le U(\alpha r^2/2+\beta rs)+\alpha r\xi^2/2
+        -\alpha r G_*-(r/\eta)\norm w^2\\
+ &\le K+9h-G_*-\norm w^2,
+\end{align*}
+since \(1<\alpha r<2,\ r>\eta\). In particular \(L<2\).
+Multiply \eqref{eq:rank-test} by \(2rs/n\),
+use \(tD<1,\ n/2\le n(n-1)/(2d)\le(n+2)/2\), and obtain
+\begin{align*}
+ 0.15X_*+0.6nD_1
+ &\le rs X_*+rs(t/n)^2nD_1\\
+ &< rL+(2rL+4r)/n-(K-h-2rs/n)(1-2V)\\
+ &< rL-K+530h .
+\end{align*}
+Here \(n\ge4\) follows from \(1/n<50h\). The terms divided by \(n\)
+cost less than \(8/n<400h\), and
+\(2V(K-h-2rs/n)<80h\).
+Combining the two bounds on \(rL\) gives
+\[
+ G_*+\norm w^2+0.15X_*+0.6nD_1 <539h .
+\]
+All four terms are nonnegative. Using \(U>0.9999\) and
+\(\sum_i B_i^2=(rU+\xi^2)/2-G_*\) gives
+\[
+ \sum_i B_i^2>0.389,\qquad
+ \norm w^2<600h,\qquad X_*<4000h,\qquad nD_1<1000h .
+\]
+
+
+\paragraph{Two opposite products.}
+We have \(4|B_i|\le\max_{\pm}(a_i\pm u_i)^2\le r+U+2|\xi|<1.84\).
+If \(B_i\le0.4\) for all \(i\), then
+\(B_i^2\le0.43|B_i|-0.03B_i\).
+Since \(\sum|B_i|\le(r+U)/2<0.9\) and
+\(\left|\sum B_i\right|<0.001\), this contradicts \(\sum_i B_i^2>0.389\).
+Applying the same argument to \(-B\) yields two distinct indices
+\(i,k\) with \(B_i>0.4,\ B_k<-0.4\).
+At both indices \(|u_i|,|u_k|>0.4\), since \(\norm a<1\).
+The corresponding summands of \(\norm w^2\) are each less than \(600h\).
+Dividing by \(u_i^2,u_k^2\) and using
+\((x-y)^2\le 2(x^2+y^2)\), \(\eta^2>1/2\), yields
+\[
+ (\eta a_i+\mu)^2,(\eta a_k+\mu)^2<3750h,\qquad
+ \Delta^2:=(a_i-a_k)^2<30000h<0.01^2 .
+\]
+If one of \(|a_i|,|a_k|\) were at most \(0.55\), both would be
+at most \(0.56\). This would give
+\(0.32<B_i^2+B_k^2\le0.56^2U\), impossible.
+For each \(m\notin\{i,k\}\) it follows that
+\(a_m^2<0.80-2(0.55)^2<0.45^2\), so \(|a_i-a_m|>0.1\).
+
+\newpage
+\paragraph{Comparing rows.}
+The two chosen indices give a lower bound on a row difference by
+the rank-one test and an upper bound by deletion. By definition of \(R\),
+\[
+  \ip{R_{i\cdot}}b
+  =\sum_j (a_i-b_j)u_i b_j^2/s
+  =(a_i-\mu)u_i=\alpha B_i-w_i .
+\]
+Since \(X_*<4000h,\ \norm w^2<600h\), at each row
+\[
+ \left|2(t/n)\ip{\Theta_{i\cdot}}b-\alpha B_i\right|
+ \le\sqrt{sX_*}+\norm w<0.02 .
+\]
+Subtracting the analogous relation for \(k\) and using \(t/n<3\)
+gives \(\ip{\Theta_{i\cdot}-\Theta_{k\cdot}}b>0.2\).
+Since \(\norm b\le1\), Cauchy--Schwarz gives
+\begin{equation}\label{eq:rowlo}
+ \norm{\Theta_{i\cdot}-\Theta_{k\cdot}}^2>0.04 .
+\end{equation}
+
+Fix a column pair \(j,l\) and suppress it in the notation.
+Let \(U^0_{[ik],m}\) be the slope polynomial at the surviving label
+\(m\) of the first list after deleting \(i,k\) and \(j,l\).
+Then
+\[
+ G'_{ik}=\sum_{m\ne i,k} U^0_{[ik],m}
+        =\sum_{m\ne i,k} U^0_{[im],k}.
+\]
+Indeed both sides of the second equality use the same three omissions
+in the first list and the same second list. Let \(\ell=0.1\).
+By \eqref{eq:low} in the lower degree,
+\[
+ \ve(U^0_{[im],k})^2
+ \le2\left(\norm{g^\circ_{im}}^2+\ve(G'_{im})^2/d^2\right).
+\]
+Use \(\ell^2\rho_{ik}^2\le\Delta^2\rho_{im}^2\) and Cauchy--Schwarz
+in the sum for \(G'_{ik}\). Then
+\[
+ \ell^2(\Del_{ik}\Theta)^2\le
+ 2d\Delta^2\sum_{m\ne i,k}\rho_{im}^2
+ \left(\norm{g^\circ_{im}}^2+\ve(G'_{im})^2/d^2\right).
+\]
+Sum over ordered \(j\ne l\) and enlarge the right side to the sum over
+both ordered row indices as well. For
+\(x_j=\Theta_{ij}-\Theta_{kj}\) we have \(\sum_j x_j=0\), whence
+\[
+ \sum_{j,l}(x_j-x_l)^2
+ =2n\sum_j x_j^2=2n\norm{\Theta_{i\cdot}-\Theta_{k\cdot}}^2.
+\]
+The ordered sums give four times the unordered sums in
+\eqref{eq:T}--\eqref{eq:D}. Hence
+\[
+ \ell^2\norm{\Theta_{i\cdot}-\Theta_{k\cdot}}^2
+ \le 4nd\Delta^2\left(D_1+\norm\Theta_F^2/d^2\right).
+\]
+Now \(\norm\Theta_F^2\le nD<1/2,\ n/d\le2\). The right side is at most
+\(120000h(1000nh+1)<0.0004\), since \(nh^2=10^{-12}\).
+This contradicts \eqref{eq:rowlo} and proves
+\(tD\ge1\). Thus \eqref{eq:goal} holds for every transverse observation,
+so \(1/[2n(K-h)]\) is admissible. The final comparison is strict because
+\[
+ \frac1{2(K-h)}-\frac1{2K}
+ =\frac{h}{2K(K-h)}>2\kappa^2 h>h/2 .
+\]
+\end{proof}
+
+\paragraph{Correspondence with the lower-bound code.}
+The declarations in \code{HHS.Cross} use ordered pairs.
+For \eqref{eq:raw}, see \code{mixed\_tail}. The scalar reduction is
+\code{force\_window}. The rank-one test and its scalar consequences
+are \code{rank\_bound} and \code{Window.cash}.
+The selection and comparison steps are \code{mark\_shape},
+\code{row\_bound}, and \code{apart}. The conclusion
+\code{effective} proves admissibility at \(1/[2n(K-h)]\), and
+\code{gain} proves the strict additive comparison. Their combination
+with the definition of \(c_n^*\) gives the displayed bound.
+
+\newpage
+\section{Upper bounds and the cubic case}\label{sec:upper}
+We return to the original scale and use fresh letters for the trial
+parameters. Our upper bounds come from the necessary condition
+\eqref{eq:refined-peak-test}, which only involves polynomial observations.
+\subsection{A two-coefficient upper bound in every degree}
+\label{subsec:refined-peak}
+
+Let \(c_n^*\) denote the best stability constant for simple inputs.
+All squared norms below are sums of squares. A superscript \(\circ\)
+centers a list, after padding by zeros to length \(n\) if necessary.
+
+\begin{proposition}\label{prop:refined-peak}
+Put \(\kappa=4-2\sqrt3\) and \(m=6(\sqrt3-1)\). For every \(n\ge4\),
+\[
+ n c_n^*<\kappa\bigl(1+\sqrt{m/n}\bigr)+\frac{9}{10n}.
+\]
+The least \(C\) for which \(n c_n^*\le
+\kappa(1+\sqrt{m/n})+C/n\) for all \(n\ge3\) is
+\[
+ C_3=\frac92-\kappa(3+\sqrt{3m}).
+\]
+\end{proposition}
+
+\begin{proof}
+For inputs \(\alpha,\eta\), write \(F=P_\alpha\boxplus_n P_\eta\),
+with roots \(\lambda_i\). Given a linear functional \(\varphi\),
+use the observations
+\[
+ f_i=\varphi\!\left(\frac F{X-\lambda_i}\right),\qquad
+ U_i=\varphi\!\left(\frac{P_\alpha}{X-\alpha_i}\boxplus_n P_\eta\right),
+ \qquad V_j=\varphi\!\left(P_\alpha\boxplus_n
+                      \frac{P_\eta}{X-\eta_j}\right).
+\]
+Set \(R=(\alpha^\circ,\eta^\circ)\), \(Q=(U^\circ,V^\circ)\),
+\(A=\|\alpha^\circ\|^2,\ B=\|\eta^\circ\|^2,\ H=A+B>0\).
+Let \(\Pi\) remove the projection onto \(R\), and put
+\[
+ N=\|\Pi Q\|^2,\qquad D=\|f^\circ\|^2-\|Q\|^2,\qquad
+ \rho=\frac{4AB}{H^2}c_n^* .
+\]
+For simple inputs the root Jacobian \(J\) satisfies
+\(\langle f^\circ,JZ\rangle=\langle Q,Z\rangle\)
+for separately centered \(Z\), by differentiating the polynomial.
+Take \(Z=Q+(t-1)\Pi Q\). Stability and the pairing give
+\[
+ \rho t^2 N\le\|Z\|^2-\|JZ\|^2
+   =D+(t-1)^2N-\|f^\circ-JZ\|^2.
+\]
+After dropping the final square, continuity of the roots and
+cofactors extends this inequality to repeated inputs for every
+fixed \(t\). For \(N>0\) this forces \(\rho<1\) by taking
+\(t\to+\infty\). Substitution of \(t=1/(1-\rho)\) gives
+\begin{equation}\label{eq:refined-peak-test}
+ \rho(N+D)\le D.
+\end{equation}
+
+For \(n\ge4\) choose \(\alpha=(-b+h,-b-h,0,\ldots)\),
+\(\eta=(1,0,\ldots)\). Put
+\[
+ r=1/n,\quad w=1-r,\quad c=1-2r,\quad g=1-3r,\quad
+ v=h^2,\quad P=b^2-v\ne0 .
+\]
+Use the functional \(\varphi=z[X^{n-4}]-P[X^{n-3}]\).
+We will use the following expressions in the quotient.
+\begin{align*}
+ S&=cb^2+v,\qquad A=2S,\quad B=w,\quad H=2S+w,\\
+ Y&=P+gz,\qquad L=w(1+2b)-gz,\\
+ \mathcal A&=2w(v+rb^2)+2wg(z-b)^2-rgz^2,\\
+ \mathcal B&=cvL^2+(wY-bcL)^2+2wvY^2 .
+\end{align*}
+We claim that
+\begin{equation}\label{eq:refined-peak-norms}
+ nD=\frac{2cP^2}{w}\mathcal A,\qquad
+ HN=\frac{2cP^2}{w}\mathcal B .
+\end{equation}
+Indeed \(F=P_\alpha-rP_\alpha'=X^{n-3}
+(X^3-(1-2b)X^2+EX-cP)\), where \(E=P-2wb\).
+Writing the three cubic roots first, the observations are
+\begin{align*}
+ f^\circ/P&=(cz+E-\lambda_j\lambda_k)_{i=1}^3{}^\circ,
+            \qquad \{i,j,k\}=\{1,2,3\},\\
+ U^\circ/P&=(Y-cb+ch,Y-cb-ch)^\circ,\qquad
+ V^\circ/P=(c(1-L/w))^\circ.
+\end{align*}
+The last two observation formulas use convolution against \(X^{n-j}\),
+which takes the \(j\)-th derivative divided by \((n)_j\).
+By the elementary symmetric functions,
+\[
+ \|f^\circ/P\|^2=3c^2z^2+4czE+2E^2-2(1-2b)cP-r(3cz+2E)^2 .
+\]
+Subtract \(2c(Y-cb)^2+2c^2v+wc^2(1-L/w)^2\) to obtain the
+first identity. To check the second, subtract \(c(1-L/w)R\)
+from \(Q/P\), leaving only a first list \((p+q,p-q)^\circ\)
+with \(p=Y-bcL/w,\ q=chL/w\). Hence
+\[
+ \frac{HN}{2P^2}=w(cp^2+q^2)+2c(hp+bq)^2,\qquad hp+bq=hY .
+\]
+This proves \eqref{eq:refined-peak-norms}. Since $D\ge 0$ by taking $t=1$ above and $N>0$ for $v>0, Y>0$, division below is legitimate. For
+\(v>0,\ Y>0\), \eqref{eq:refined-peak-test} yields
+\begin{equation}\label{eq:refined-peak-quotient}
+ n c_n^*\le
+ \frac{H^3\mathcal A}{8Sw(\mathcal B+rH\mathcal A)} .
+\end{equation}
+
+Set \(a=(1+\sqrt3)/2\) and take
+\[
+ u=(mn)^{-1/2},\quad b=a(1-u),\quad v=a^2u(1-2u),\quad
+ z=b+(2\sqrt3/3-1)u .
+\]
+Then \(0<u<1/4,\ v>0,\ P=a^2(1-3u+3u^2)>0,\ Y>0\).
+For a short sign check, substitute \(r=mu^2\) and form
+\[
+ T=8Sw(\mathcal B+rH\mathcal A)
+       [\kappa(1+mu)+9r/10]-H^3\mathcal A .
+\]
+Expansion gives \(T=\sum_{i=0}^{16}t_i u^{i+3}\).
+In the Bernstein basis of degree \(16\) on \([0,1/4]\), the
+coefficients of \(T/u^3\) are
+\[
+ d_j=\sum_{i=0}^j
+       \frac{\binom ji\,t_i}{4^i\binom{16}i},\qquad 0\le j\le16.
+\]
+For reproducibility, on reducing each \(d_j\) to
+\(p_j+q_j\sqrt3\), the floors of
+\(p_j+\min(1.7320q_j,1.7321q_j)\), in order, are
+\[
+ 2071,\ 1762,\ 1460,\ 1180,\ 929,\ 712,\ 531,\ 386,\ 272,\
+ 186,\ 123,\ 79,\ 48,\ 28,\ 14,\ 6,\ 1.
+\]
+Thus \(T>0\), which proves the strict bound.
+
+We recall the cubic result of \cite{HH} for completeness. In degree three the centered output has squared
+norm \(H\) and coordinate product \(p=\prod\alpha_i+\prod\eta_i\)
+for centered inputs. The radial complements map into one another
+by differentiating the squared norm identity. The squared gradients
+of \(p\) on these complements at input and output are respectively
+\[
+ (A^2+B^2)/6-9p^2/H,\qquad H^2/6-9p^2/H.
+\]
+Indeed on the centered plane \(\prod x_i=\sum x_i^3/3\) and
+\(\sum x_i^4=(\sum x_i^2)^2/2\). The output complement is a line,
+and its gradient is nonzero at simple roots since \(x_i^2\)
+cannot be affine in three distinct \(x_i\). The ratio of the
+displayed quantities is therefore the squared norm of the
+restricted Jacobian. It is at most \((A^2+B^2)/H^2\), with
+equality for \(\alpha=\eta=(-1,0,1)\). Hence \(c_3^*=1/2\),
+which forces \(C\ge C_3\). Since \(9/10<C_3<1\), the bound
+already proved for every \(n\ge4\) establishes optimality.
+\end{proof}
+
+
+
+\newpage
+\subsection{A third term}
+A different choice of the same three nonzero roots allows an additional
+power of $n^{-1/2}$ in the error.
+\begin{proposition}\label{prop:peak-third}
+Set \(m=6(\sqrt3-1)\), \(\kappa=4-2\sqrt3\) and
+\[
+ C_\infty=\frac{6619\sqrt3-11443}{108},\qquad
+ C_3=\frac92-\kappa(3+\sqrt{3m}).
+\]
+For every \(n\ge4\),
+\[
+ n c_n^* <
+ \kappa(1+\sqrt{m/n})+\frac{C_\infty}{n}
+               +\frac{5}{4n^{3/2}} .
+\]
+In particular the least \(C\) such that
+\[
+ n c_n^* \le
+ \kappa(1+\sqrt{m/n})+\frac{C_\infty}{n}+\frac C{n^{3/2}}
+ \qquad(n\ge3)
+\]
+is \(\sqrt3(C_3-C_\infty)\), with equality only at \(n=3\).
+\end{proposition}
+\begin{proof}
+In \eqref{eq:refined-peak-quotient} put \(a=(1+\sqrt3)/2\) and choose
+\begin{align*}
+ u&=(mn)^{-1/2}, & b&=a-(2+\sqrt3/2)u+6u^2,\\
+ v&=a^2u(1-4u+8u^2), & z&=b+(2\sqrt3/3-1)u+2u^2 .
+\end{align*}
+Here \(0<u<6/25\) since \(4m(6/25)^2>1\). We have \(b>a-3/8\)
+by completing the square and \(0<v<a^2/4\), so \(P=b^2-v>0\)
+and \(Y>0\). With \(r=mu^2\), form
+\[
+ T=8Sw(\mathcal B+rH\mathcal A)
+ \left[\kappa(1+mu)+r\left(C_\infty+\frac{157}{60}u\right)\right]
+    -H^3\mathcal A .
+\]
+Expansion gives \(T=u^4\sum_{i=0}^{22}t_i u^i\).
+The degree \(22\) Bernstein coefficients of \(T/u^4\) on
+\([0,6/25]\) are
+\[
+ d_j=\sum_{i=0}^j \frac{\binom ji}{\binom{22}i}
+                   \left(\frac6{25}\right)^i t_i=p_j+q_j\sqrt3 .
+\]
+For an exact sign check, the floors of
+\(p_j+\min(1.73205q_j,1.73206q_j)\), in increasing order of \(j\), are
+\[
+\begin{gathered}
+ 1431,\ 1153,\ 925,\ 739,\ 588,\ 467,\ 369,\ 291,\ 229,\ 180,\ 141,\ 111,\\
+ 88,\ 69,\ 55,\ 43,\ 34,\ 26,\ 20,\ 14,\ 9,\ 5,\ 1 .
+\end{gathered}
+\]
+Thus \(T>0\). Since \(157/(60\sqrt m)<5/4\), the asserted
+strict inequality follows. Finally \(c_3^*=1/2\) forces the stated
+value of \(C\), which is greater than \(5/4\) because
+\(C_3>0.94\) and \(C_\infty<0.20\).
+\end{proof}
+
+\subsection{The extremal scaled gap}
+\begin{proof}[Proof of Theorem~\ref{th:rate}]
+The lower inequality follows from Theorem~\ref{th:bound}.
+By Proposition~\ref{prop:refined-peak}, with $C_3>0$,
+\[
+ \sqrt n\,(n c_n^*-\kappa)
+ \le \kappa\sqrt m+C_3/\sqrt n
+ \le \kappa\sqrt m+C_3/\sqrt3
+ =\sqrt3\,(3/2-\kappa).
+\]
+The last inequality is strict if $n>3$. For $n=3$ the value
+$c_3^*=1/2$ gives equality.
+\end{proof}
+
+\newpage
+\section{Verification and scope}
+The files \code{RateLower.lean} and \code{RateUpper.lean} import
+the two stability modules of \cite{Uniform}. They use the original
+admissibility predicate in \cite{FFC}. The following declarations
+are in the namespace \code{HHS}. The file \code{Statements.lean}
+also states the combined result with the supremum written out and
+checks it against the shorter formulation.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\hline
+Declaration & Conclusion\\
+\hline
+\code{Cross.row\_bound} & Comparison after three deletions\\
+\code{Cross.effective} & Admissibility in Theorem~\ref{th:bound}\\
+\code{Cross.gain} & Strict improvement in Theorem~\ref{th:bound}\\
+\code{RefinedPeak.trial\_of\_stability} & Necessity of the trial inequality\\
+\code{finite\_upper} & First upper estimate, $n\ge4$\\
+\code{finite\_upper\_high} & Sharper estimate, $n\ge4$\\
+\code{remainder\_greatest} & Optimal coefficient of $1/n$ in Proposition~\ref{prop:refined-peak}\\
+\code{remainder\_three\_greatest} & Optimal coefficient of $n^{-3/2}$ in Proposition~\ref{prop:peak-third}\\
+\code{rate\_bound} & Both inequalities of Theorem~\ref{th:rate}\\
+\code{rate\_equality}, \code{rate\_greatest} & Equality case and maximum in Theorem~\ref{th:rate}\\
+\hline
+\end{tabular}
+\end{center}
+
+The Lean proofs use exact polynomial identities. Independently,
+\code{check\_polynomials.py} computes the norms using Newton sums
+and verifies the sign tables by arithmetic in $\mathbb Q(\sqrt3)$.
+The two calculations are independent of floating point approximations.
+
+The two terms following $\kappa$ in the sharper trial are upper
+estimates here. The order of the gap, its sharp upper constant
+uniform over all degrees, and the leading constant in a matching
+asymptotic expansion are distinct questions. The last one is outside
+the scope of this formalization.
+
+AI assistance was used for the mathematics, exposition and Lean
+proofs. The paper has not been peer reviewed. Formal verification
+establishes the encoded results and does not establish priority.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{FFC} \emph{FiniteFreeCurves}, Lean 4 formalization,
+\href{https://github.com/qawbecrdtey/FiniteFreeCurves/blob/09f98c8e56d7400042ab483dad58cda14842073f/FiniteFreeCurves/Outlook/Stability.lean\#L276-L295}{commit 09f98c8, stability definitions}.
+\bibitem{HH} B. Hashemi and J. Hyun, \emph{When finite free curves
+split}, \arxiv{2609.10367v1} (2026), especially
+\href{https://arxiv.org/pdf/2609.10367\#page=36}{pp.~36--38}.
+\bibitem{Ma14} N. Ma,
+\emph{Universal all-degree (\(d\ge4\)) truncated \(K=4\) finite free Stam
+inequality with exact Hermite rigidity, all-degree (\(d\ge5\))
+constant-shear \(K=5\) residual positivity, and the critical \(d=8\)
+hyperbolicity-vs.-moment transition in Marcus log-operator cumulants}.
+Working paper G-14, 23 December 2026, p.~3.
+\href{https://doi.org/10.5281/zenodo.25572521}{doi:10.5281/zenodo.25572521}.
+\bibitem{Sch} T. Schubert,
+\emph{Quantitative stability, exact CLT asymptotics, and \(\ell^p\)-Stam
+inequalities in finite free information theory}.
+AI-assisted working draft, 20 November 2026.
+\href{https://doi.org/10.5281/zenodo.24406109}{doi:10.5281/zenodo.24406109}.
+\href{https://github.com/trebuh-cs/finite-free-stam-stability/blob/2cb1df33b6e32b482c1879b7ef7b24f8e9351638/paper.tex\#L634-L800}{Manuscript, fixed version}.
+\bibitem{Uniform} \emph{The sharp uniform constant for finite free
+contraction}, companion research paper and Lean proofs, 27 December 2026.
+\href{https://github.com/mathinfty/finite-free-stability/tree/7a71ca5c654d8c5c42e83f480a251e0fc19f2785}{Version 7a71ca5}.
+\end{thebibliography}
+\endgroup
+\end{document}
